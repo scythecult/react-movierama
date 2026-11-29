@@ -18,7 +18,7 @@ npm run build
 
 `base` равен `BASE_URL`. Для корня сайта это `/`.
 
-На этом шаге Vite подменяет каждое `process.env.ИМЯ` из `PROCESS_ENV_KEYS`. Браузерный `apiClient` навсегда запоминает `APP_MODE` и `API_URL` такими, какими они были во время сборки.
+На этом шаге Vite подменяет каждое `process.env.ИМЯ` из `PUBLIC_ENV_KEYS`. Браузерный `apiClient` навсегда запоминает `APP_MODE`, `API_URL` и `SSR_URL` такими, какими они были во время сборки. Порты, `LOG_LEVEL`, `NODE_ENV` и `BCRYPT_SALT_ROUNDS` в этот бандл не попадают.
 
 ### 2. `build:ssr`
 
@@ -43,7 +43,7 @@ esbuild, два прогона с общими настройками: банд�
 
 `express`, `react` и остальные пакеты остаются в `node_modules` и подключаются в рантайме. Поэтому production-машина ставит зависимости (`npm install`), а не получает один файл без `node_modules`.
 
-`Config` внутри этих двух файлов читает `process.env` при старте процесса. Порты, уровень лога, `IS_MOCK_GEOLOCATION` и `BCRYPT_SALT_ROUNDS` берутся в момент `npm start`, а не в момент esbuild.
+`src/server/env.ts` внутри этих двух файлов читает `process.env` при старте процесса. Порты, уровень лога, `NODE_ENV` и `BCRYPT_SALT_ROUNDS` берутся в момент `npm start`, а не в момент esbuild. Публичные поля (`APP_MODE`, URL, `IS_MOCK_GEOLOCATION`) в процессе Express тоже живые: esbuild их не запекает. Запечённая копия тех же публичных полей лежит отдельно, в бандлах Vite.
 
 ## Что оказывается в `dist`
 

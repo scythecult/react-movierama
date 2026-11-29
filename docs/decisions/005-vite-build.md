@@ -43,3 +43,4 @@ Accepted
 - [Сборка](../infrastructure/build.md)
 - [Деплой](../infrastructure/deployment.md)
 - [Конфигурация](../infrastructure/configuration.md)
+- [ADR-008](008-public-and-server-env.md)

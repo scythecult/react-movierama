@@ -1,5 +1,5 @@
 import { StatusCodes } from 'http-status-codes';
-import { Config } from '../../common/env';
+import { Config } from '../env';
 import { getModuleLogger, installFatalHandlers, LogModule } from '../lib/infra/logger';
 import { createApiServer } from './server';
 

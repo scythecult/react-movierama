@@ -34,6 +34,8 @@ export const filmsHandlers = [
 ```
 
 3. Добавьте массив в `handlers` в `mocks/handlers/index.ts`. И `listenMockServer`, и browser worker, и Storybook берут этот список. Третий список заводить не нужно.
+
+Браузерный worker собирает тот же список и тянет импортированные модули, в том числе `User` и сущности зала. Эти модули не должны импортировать `src/server/env.ts`: значение уехало бы в бандл. Линтер это запрещает. Как устроены две схемы — в [конфигурации](../infrastructure/configuration.md).
 4. Если ответ зависит от сессии, читайте `currentUser(request)` из `mocks/helpers/session.ts`. Cookie `seats.sid` — это сессия моков. `connect.sid` в `local` никто не ставит.
 
 Обработчика нет в списке — MSW пишет предупреждение (`mocks/helpers/unhandled.ts`, для статики, `/src/` и хостов вроде `ip-api.com` предупреждение гасится) и пропускает запрос дальше. На origin SSR такой `/v1` доходит до Express и заканчивается текстом `Ssr not found`: рендер пути с `/v1` не рисует.

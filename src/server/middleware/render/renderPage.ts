@@ -3,7 +3,7 @@ import path from 'node:path';
 import type { ViteDevServer } from 'vite';
 import type { RenderSsrTemplate } from '../../../client/app/entrypoint/entryServer.js';
 import { CLIENT_ENTRY_SOURCE_DIR, CLIENT_TEMPLATE_PATH, INDEX_HTML_PATH } from '../../../common/constants/common.js';
-import { Config } from '../../../common/env.js';
+import { Config } from '../../env.js';
 import { loadServerEntry } from './loadServerEntry.js';
 import { readTextFile } from './readTextFile.js';
 import { serializeForInlineScript } from './serializeForInlineScript.js';

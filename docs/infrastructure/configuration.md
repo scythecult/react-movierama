@@ -2,7 +2,7 @@
 
 Как окружение превращается в `Config`, чем режимы отличаются и какие данные имеют право оказаться в HTML. Имена и умолчания перечислены один раз, в [каталоге переменных](../development/environment-variables.md).
 
-Схема — `src/common/env.ts`. Умолчания строк и портов — `src/common/constants/defaults.ts`.
+Публичная схема — `src/common/env.ts`. Серверная — `src/server/env.ts`, она добавляет к публичной поля процесса. Умолчания — `src/common/constants/defaults.ts`. Почему схемы две — в [ADR-008](../decisions/008-public-and-server-env.md).
 
 ## Как загружается `.env`
 
@@ -47,22 +47,24 @@
 
 ## Что видит браузер
 
-`vite.config.ts` держит список `PROCESS_ENV_KEYS`. Для каждого имени сборка заменяет в исходнике выражение `process.env.ИМЯ`:
+`vite.config.ts` подставляет имена из `PUBLIC_ENV_KEYS` (`src/common/env.ts`). Для каждого имени сборка заменяет в исходнике выражение `process.env.ИМЯ`:
 
 - переменная задана — на строковый литерал;
-- не задана — на идентификатор `undefined`, и Zod применяет умолчание уже внутри бандла.
+- не задана — на идентификатор `undefined`. У `APP_MODE`, `API_URL` и `SSR_URL` Zod затем ставит умолчание внутри бандла. У `IS_MOCK_GEOLOCATION` умолчание `false` ставит хелпер MSW, не схема клиента.
 
-Список совпадает со схемой целиком, отдельного «публичного» префикса нет. Подмена действует на клиентский бандл и на Vite SSR-бандл `entryServer.js`. Пока идёт Vitest, подмена выключена: тесты пишут в `process.env` сами.
+Сейчас в списке `APP_MODE`, `API_URL`, `SSR_URL` и `IS_MOCK_GEOLOCATION`. Подмена действует на клиентский бандл и на Vite SSR-бандл `entryServer.js`. Пока идёт Vitest, подмена выключена: тесты пишут в `process.env` сами.
+
+`NODE_ENV`, `BASE_URL`, порты, `LOG_LEVEL` и `BCRYPT_SALT_ROUNDS` читает `src/server/env.ts` в процессах API и SSR. esbuild эти чтения не заменяет. `IS_E2E_TEST_DEBUG_MODE` читает `playwright.config.ts` и в `Config` не входит.
 
 Отсюда два следствия.
 
-**Секрет нельзя добавлять в схему, если он импортируется кодом, который попадает в граф Vite, и нельзя добавлять его имя в `PROCESS_ENV_KEYS`.** Иначе значение окажется в `dist/client/assets/*.js` и в `dist/ssr/entryServer.js`. Текущие переменные паролей не содержат. `BCRYPT_SALT_ROUNDS` — стоимость хеша, она в списке есть и в бандл попадает. Секрет cookie в окружении не хранится.
+**Секрет добавляется в `src/server/env.ts` и никуда больше.** Модуль нельзя импортировать из `src/client`, `src/common`, `mocks` и из `src/server/lib/helpers` / `entities`: последние доходят до браузерного worker через `User`. Иначе значение окажется в `dist/client/assets/*.js` и в `dist/ssr/entryServer.js`. `BCRYPT_SALT_ROUNDS` в эти бандлы не вшивается. Секрет cookie по-прежнему записан литералом в `sessionMiddleware`, не в окружении.
 
-**Сборка и старт расходятся.** Express-входы `dist/ssr/index.js` и `dist/api/index.js` читают `process.env` при запуске: порты, лог, геомок, bcrypt, CORS `SSR_URL`. React-код в `dist/client` и `dist/ssr/entryServer.js` помнит окружение момента `vite build`. `API_URL`, `APP_MODE`, `BASE_URL` для запросов страницы меняются пересборкой.
+**Сборка и старт расходятся.** Express-входы `dist/ssr/index.js` и `dist/api/index.js` читают `process.env` при запуске: порты, лог, `NODE_ENV`, bcrypt, флаг геокодера, CORS `SSR_URL`. React-код в `dist/client` и `dist/ssr/entryServer.js` помнит `APP_MODE`, `API_URL` и `SSR_URL` момента `vite build`. `IS_MOCK_GEOLOCATION` вшивается только в браузерный worker; в production-бандле этого модуля нет, а API по-прежнему читает флаг при старте. `BASE_URL` задаёт `base` Vite на шаге сборки, но в JS-бандл отдельным полем не попадает.
 
 В dev расхождения нет: Vite поднят внутри уже запущенного SSR и видит его окружение. После правки `.env` процесс нужно перезапустить.
 
-Docker в репозитории нет. Если он появится, то же правило: `API_URL`, `SSR_URL`, `APP_MODE`, `BASE_URL` и прочие ключи из `PROCESS_ENV_KEYS` передаются на `docker build` (шаги Vite). `SSR_PORT`, `API_PORT`, `LOG_LEVEL`, `IS_MOCK_GEOLOCATION`, `BCRYPT_SALT_ROUNDS` имеют смысл и на `docker run`, потому что их читает Express-процесс. `API_URL` на `docker run` без пересборки бандла запросы страницы не перенаправит.
+Docker в репозитории нет. Если он появится, то же правило: `API_URL`, `SSR_URL`, `APP_MODE`, `IS_MOCK_GEOLOCATION` и `BASE_URL` передаются на `docker build` (шаги Vite). `SSR_PORT`, `API_PORT`, `LOG_LEVEL`, `NODE_ENV` и `BCRYPT_SALT_ROUNDS` имеют смысл и на `docker run`, потому что их читает процесс Express. `IS_MOCK_GEOLOCATION` на `docker run` переключает геокодер API. Браузерный worker, если он вообще попал в сборку (`local` / `test`), хранит флаг момента `docker build`. `API_URL` на `docker run` без пересборки бандла запросы страницы не перенаправит.
 
 ## SSR и безопасность
 

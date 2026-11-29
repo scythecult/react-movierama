@@ -16,6 +16,7 @@ src/client
   shared/       HTTP-клиент, UI-кит, модалка, доступ к store
 
 src/server
+  env.ts        переменные процесса API и SSR
   ssr/          запуск SSR
   api/          запуск API
   routes/v1/    HTTP-адаптеры
@@ -27,7 +28,7 @@ src/server
   services/     реализации портов
   db/mocks      данные в памяти
 
-src/common      маршруты, типы, Zod, Config
+src/common      маршруты, типы, Zod, публичный Config
 mocks           MSW: handlers, фикстуры, cookie сессии для local/test
 ```
 
@@ -78,7 +79,7 @@ mocks           MSW: handlers, фикстуры, cookie сессии для loca
 | Формат запроса и query key | `src/client/entities/<entity>/api`: `*.loaders.ts` для чтения, `*.actions.ts` для записи, `*.queries.ts` для `queryOptions` |
 | URL и заголовки HTTP | Один `apiClient` в `src/client/shared/api` |
 | Проверка входа API | Zod в `src/common`, middleware на роуте |
-| Проверка конфига | `src/common/env.ts`, при импорте модуля |
+| Проверка конфига | `src/common/env.ts` для браузера, `src/server/env.ts` для API и SSR, при импорте модуля |
 | Кто вошёл | Сессия API. Клиент узнаёт это через `GET /v1/auth/me`, а не через свой глобальный флаг |
 | Корзина, выбор мест | Zustand-слайс. Это состояние интерфейса, его нет на сервере как записи в БД |
 | Фильмы, новости, зал, пользователь, город | React Query. Источник истины — ответ API или MSW |
