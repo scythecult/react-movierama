@@ -25,7 +25,7 @@
 | `src/client` | React-приложение, слои Feature-Sliced Design |
 | `src/server/ssr` | Express-сервер документов |
 | `src/server/api` и `src/server/routes` | Express API |
-| `src/common` | Общие маршруты, типы, Zod-схемы, разбор окружения |
+| `src/common` | Общие маршруты, типы, Zod-схемы, публичные переменные окружения |
 | `mocks` | Обработчики MSW и фикстуры |
 | `static` | Файлы, на которые ссылается `index.html` |
 | `docs` | Документация |

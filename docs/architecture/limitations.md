@@ -33,7 +33,6 @@
 - `retry` у серверного QueryClient выключен. Включать его обратно значит держать сокет на повторах.
 - Заголовок `<title>` один на всё приложение и задан в `index.html`. Постраничных meta-тегов нет.
 - Геокодер в `GeolocationApi` не подставляет IP зрителя в URL (в коде вызов с IP закомментирован) и спрашивает `http://ip-api.com/json/`. Город получается городом машины, на которой запущен API, затем он записывается в общий текущий город. `IS_MOCK_GEOLOCATION=true` переключает API на `GeolocationMockApi`. В MSW город выбирает `mocks/helpers/geolocation.ts`.
-- `APP_PORT` и `APP_URL` разбираются Zod и попадают в бандл, но ни SSR, ни API на них не слушают. Слушают `SSR_PORT` и `API_PORT`.
 
 ## Память и долгие процессы
 
@@ -47,7 +46,7 @@
 ## Поведение библиотек, на которое опирается код
 
 - **React Router** сам читает `window.__staticRouterHydrationData`. Имя глобальной переменной менять нельзя, иначе браузер забудет данные loader-ов и запросит их ещё раз, уже после гидрации.
-- **Vite `define`** подменяет `process.env.*` в клиентском бандле и в `dist/ssr/entryServer.js` на момент сборки. Процесс `node dist/ssr/index.js` читает окружение заново. Расхождение описано в [конфигурации](../infrastructure/configuration.md).
+- **Vite `define`** подменяет `PUBLIC_ENV_KEYS` в клиентском бандле и в `dist/ssr/entryServer.js` на момент сборки. Процесс `node dist/ssr/index.js` читает окружение заново. Расхождение описано в [конфигурации](../infrastructure/configuration.md).
 - **express-session** без явного `store` использует память и при старте предупреждает, что store не для production. Предупреждение ожидаемо.
 - **MSW** в браузере и в Node — два изолированных мира. Поэтому cookie `seats.sid` несёт публичный снимок пользователя, а не только id.
 - **Zod в `validationMiddlewareBuilder`** не записывает результат `parse` обратно в `request`. `z.coerce` проверяет значение, но контроллер видит исходную строку query.

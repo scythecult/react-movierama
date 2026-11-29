@@ -1,4 +1,4 @@
-import { Config } from '../../../../common/env';
+import { Config } from '../../../env';
 import { GeolocationApi } from './GeolocationApi';
 import { GeolocationMockApi } from './GeolocationMockApi';
 import type { IpGeocoder } from './IpGeocoder';

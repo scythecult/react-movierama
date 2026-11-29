@@ -1,4 +1,4 @@
-import { Config } from '../../src/common/env';
+import { validateBoolean } from '../../src/common/schemas/boolean';
 
 const MOCK_CITY_NAME = 'Astrakhan';
 const LOCAL_CITY_NAME = 'Moscow';
@@ -20,4 +20,21 @@ export const resolveClientIp = (request: Request) => {
 
 // GeolocationMockApi always returns Astrakhan. GeolocationApi ignores the
 // client IP locally and falls back to Moscow, so the mock does not call ip-api.
-export const resolveCityName = () => (Config.isMockGeolocation ? MOCK_CITY_NAME : LOCAL_CITY_NAME);
+// Static access so Vite can inline the flag into the worker. Production drops this module with MSW.
+const readMockGeolocation = () => {
+  const raw = process.env.IS_MOCK_GEOLOCATION;
+
+  if (raw === undefined) {
+    return false;
+  }
+
+  const parsed = validateBoolean().safeParse(raw);
+
+  if (!parsed.success) {
+    throw new Error('IS_MOCK_GEOLOCATION must be "true" or "false"');
+  }
+
+  return parsed.data;
+};
+
+export const resolveCityName = () => (readMockGeolocation() ? MOCK_CITY_NAME : LOCAL_CITY_NAME);

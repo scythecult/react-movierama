@@ -10,7 +10,6 @@ import { UserLoginModal } from '../user-login-modal/UserLoginModal';
 import styles from './styles.module.css';
 
 export type UserButtonProps = PropsWithClassName;
-
 export const UserButton = (props: UserButtonProps) => {
   const { className } = props;
   const { data, isPending } = useQuery(authQueries.getOne());

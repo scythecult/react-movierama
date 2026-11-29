@@ -39,7 +39,7 @@ npx playwright install chromium
 
 ## Окружение
 
-Для первого запуска менять `.env` не нужно. SSR слушает `SSR_PORT` (в файле это `3001`), API — `API_PORT` (`9666`). `APP_PORT` ни один процесс не слушает.
+Для первого запуска менять `.env` не нужно. SSR слушает `SSR_PORT` (в файле это `3001`), API — `API_PORT` (`9666`).
 
 `npm run dev` принудительно ставит `APP_MODE=local`. В этом режиме JSON отдаёт MSW, процесс API не нужен.
 
@@ -92,4 +92,4 @@ npm run test:e2e
 | Новая страница | [инструкция](../guides/adding-page.md), маршруты в `src/client/app/routers/appRoutes.tsx` |
 | Новый JSON-метод | [инструкция](../guides/adding-api-endpoint.md), `src/server/routes/v1` |
 | Почему пустой список в `dev`, но не в `dev:watch` | Мок и API — разные хранилища. Сверьте `mocks/handlers` и `src/server/db/mocks` |
-| Порт занят | Поменяйте `SSR_PORT` или `API_PORT` в `.env` и перезапустите. `APP_PORT` на listen не влияет |
+| Порт занят | Поменяйте `SSR_PORT` или `API_PORT` в `.env` и перезапустите |

@@ -1,7 +1,7 @@
 import { AsyncLocalStorage } from 'node:async_hooks';
 import type { Logger } from 'pino';
 import pino from 'pino';
-import { Config } from '../../../../common/env';
+import { Config } from '../../../env';
 import { buildLoggerOptions } from './loggerOptions';
 
 export const LogModule = {

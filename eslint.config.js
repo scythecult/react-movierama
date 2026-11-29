@@ -106,4 +106,41 @@ export default defineConfig([
       'unused-imports/no-unused-imports': 'error',
     },
   },
+
+  {
+    files: ['src/client/**/*.{ts,tsx}', 'src/common/**/*.{ts,tsx}', 'mocks/**/*.{ts,tsx}'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              group: ['**/server/env', '**/server/env.ts', '**/server/env.js'],
+              message:
+                'Server env is read when the API or SSR process starts. Importing it from the Vite graph ships those values in the client bundle. Use src/common/env.ts.',
+            },
+          ],
+        },
+      ],
+    },
+  },
+
+  {
+    // User and hashPassword are imported by the browser MSW worker. They must not pull server env.
+    files: ['src/server/lib/entities/**/*.{ts,tsx}', 'src/server/lib/helpers/**/*.{ts,tsx}'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              group: ['**/env', '**/env.ts', '**/env.js', '**/server/env', '**/server/env.ts', '**/server/env.js'],
+              message:
+                'This module is reachable from the browser mock graph. Read a single variable locally instead of importing server env.',
+            },
+          ],
+        },
+      ],
+    },
+  },
 ]);

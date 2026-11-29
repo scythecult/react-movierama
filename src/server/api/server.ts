@@ -4,7 +4,7 @@ import cors from 'cors';
 import express, { json, urlencoded } from 'express';
 import { StatusCodes } from 'http-status-codes';
 import { ApiVersion, AppRoute } from '../../common/constants/routes';
-import { Config } from '../../common/env';
+import { Config } from '../env';
 import { LogModule } from '../lib/infra/logger';
 import { errorMiddleware } from '../middleware/error-middleware/errorMiddleware';
 import { httpLoggerMiddleware } from '../middleware/http-logger-middleware/httpLoggerMiddleware';

@@ -1,6 +1,6 @@
 import type { Request } from 'express';
 import { CLIENT_TEMPLATE_PATH } from '../../../common/constants/common';
-import { Config } from '../../../common/env';
+import { Config } from '../../env';
 import { loadServerEntry } from './loadServerEntry.js';
 import { readTextFile } from './readTextFile.js';
 import { renderPage } from './renderPage';

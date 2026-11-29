@@ -4,7 +4,7 @@ import { StatusCodes } from 'http-status-codes';
 import type { ViteDevServer } from 'vite';
 import { CLIENT_DIST_DIR } from '../../common/constants/common';
 import { AppRoute } from '../../common/constants/routes';
-import { Config } from '../../common/env';
+import { Config } from '../env';
 import { LogModule } from '../lib/infra/logger';
 import { errorMiddleware } from '../middleware/error-middleware/errorMiddleware';
 import { httpLoggerMiddleware } from '../middleware/http-logger-middleware/httpLoggerMiddleware';

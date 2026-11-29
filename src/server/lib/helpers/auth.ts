@@ -1,7 +1,7 @@
 import bcrypt from 'bcryptjs';
-import { Config } from '../../../common/env';
+import { readBcryptSaltRounds } from './bcryptSalt';
 
 export const comparePasswords = async (plainPassword: string, hashedPassword: string) =>
   await bcrypt.compare(plainPassword, hashedPassword);
 
-export const hashPassword = async (plainPassword: string) => await bcrypt.hash(plainPassword, Config.bCryptSaltRounds);
+export const hashPassword = async (plainPassword: string) => await bcrypt.hash(plainPassword, readBcryptSaltRounds());

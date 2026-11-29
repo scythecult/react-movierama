@@ -35,7 +35,7 @@
 | `build:ssr` | Vite `--ssr src/client/app/entrypoint/entryServer.tsx`, `outDir dist/ssr` | `dist/ssr/entryServer.js` |
 | `build:node` | esbuild, `scripts/build-node.mjs` | `dist/ssr/index.js` и `dist/api/index.js` |
 
-У двух Vite-шагов окружение одно: `-v NODE_ENV=production -v APP_MODE=prod`, плюс остальное из `.env`. Эти значения запекаются в бандлы через Vite `define`. esbuild окружение не читает: он только упаковывает TypeScript, `node_modules` оставляет снаружи (`packages: 'external'`).
+У двух Vite-шагов окружение одно: `-v NODE_ENV=production -v APP_MODE=prod`, плюс остальное из `.env`. В бандлы через Vite `define` попадают только имена из `PUBLIC_ENV_KEYS`: `APP_MODE`, `API_URL`, `SSR_URL`, `IS_MOCK_GEOLOCATION`. Порты, `LOG_LEVEL`, `NODE_ENV` и `BCRYPT_SALT_ROUNDS` этот `define` не подменяет. esbuild окружение не читает: он только упаковывает TypeScript, `node_modules` оставляет снаружи (`packages: 'external'`).
 
 Исходники и карта файлов: `sourcemap: true`. Минификация включена, потому что `NODE_ENV=production`.
 
